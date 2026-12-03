@@ -562,7 +562,7 @@ Los datos se guardarán en la nube para ser accesibles con facilidad desde disti
  
 ### 5.2. Escenarios de prueba
  
-![Escenarios de Prueba en svg](Escenario_de_prueba_proyecto_final1.drawio.svg)
+![Escenarios de Prueba en svg](Escenarios_de_prueba_proyecto_final1.drawio.svg)
  
 **Escenario 1: uso general del sistema**
  
