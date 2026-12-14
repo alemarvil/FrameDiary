@@ -1,5 +1,6 @@
+-- id: 1 Lucía (admin), 2 Carlos, 3 Ana, 4 Marta
 INSERT INTO Usuarios (correo, contrasena, nombre) VALUES
-('admin@framediary.com', 'AdminLucia1', 'Lucía Romero'),
+('admin@framediary.com', 'Adm1nFD2025', 'Lucía Romero'),
 ('carlos.ruiz@gmail.com', 'CineCarlos24', 'Carlos Ruiz'),
 ('ana.lopez@gmail.com', 'Palomitas#9', 'Ana López'),
 ('marta.gil@gmail.com', 'MartaCine88', 'Marta Gil');
@@ -11,35 +12,26 @@ INSERT INTO Administradores (usuarioId) VALUES
 
 -- id: 1 Carlos, 2 Ana, 3 Marta
 INSERT INTO Espectadores (usuarioId, biografia, fotoPerfil) VALUES
-(2, 'Fan de la ciencia ficción', 'https://framediary.com/fotos/carlos.jpg'),
+(2, 'Fan de la ciencia ficción', 'perfiles/carlos.jpg'),
 (3, NULL, NULL),
 (4, 'Me encanta el cine de autor', NULL);
 
 
 -- id: 1 Nolan, 2 Gerwig, 3 Gray, 4 Jeunet
 INSERT INTO Directores (nombre, apellidos, foto, biografia, fechaNacimiento) VALUES
-('Christopher', 'Nolan', 'https://framediary.com/directores/nolan.jpg',
- 'Director y guionista británico, conocido por sus narrativas complejas y el uso del tiempo como recurso narrativo.', '1970-07-30'),
-('Greta', 'Gerwig', 'https://framediary.com/directores/gerwig.jpg',
- 'Directora, guionista y actriz estadounidense, referente del cine independiente y de comedia dramática.', '1983-08-04'),
-('James', 'Gray', 'https://framediary.com/directores/gray.jpg',
- 'Director estadounidense de dramas intimistas, con incursiones en la ciencia ficción.', '1969-04-14'),
-('Jean-Pierre', 'Jeunet', 'https://framediary.com/directores/jeunet.jpg',
- 'Director francés de estilo visual muy reconocible, mezcla de fantasía y humor.', '1953-09-03');
+('Christopher', 'Nolan', 'fotos/nolan.jpg', 'Cineasta británico', '1970-07-30'),
+('Greta', 'Gerwig', 'fotos/gerwig.jpg', 'Cineasta estadounidense', '1983-08-04'),
+('James', 'Gray', 'fotos/gray.jpg', 'Cineasta estadounidense', '1969-04-14'),
+('Jean-Pierre', 'Jeunet', 'fotos/jeunet.jpg', 'Cineasta francés', '1953-09-03');
 
 
 -- id: 1 Interstellar, 2 Oppenheimer, 3 Barbie, 4 Ad Astra, 5 Amélie
 INSERT INTO Peliculas (directorId, titulo, poster, sinopsis, duracion, fechaEstreno) VALUES
-(1, 'Interstellar', 'https://framediary.com/posters/interstellar.jpg',
- 'Un grupo de astronautas viaja a través de un agujero de gusano en busca de un nuevo hogar para la humanidad.', 169, '2014-11-07'),
-(1, 'Oppenheimer', 'https://framediary.com/posters/oppenheimer.jpg',
- 'La historia del físico que dirigió el desarrollo de la primera bomba atómica.', 180, '2023-07-21'),
-(2, 'Barbie', 'https://framediary.com/posters/barbie.jpg',
- 'Barbie abandona su mundo perfecto y descubre cómo es el mundo real.', 114, '2023-07-21'),
-(3, 'Ad Astra', 'https://framediary.com/posters/adastra.jpg',
- 'Un astronauta recorre el sistema solar para encontrar a su padre, desaparecido en una misión.', 123, '2019-09-20'),
-(4, 'Amélie', 'https://framediary.com/posters/amelie.jpg',
- 'Una joven camarera de París decide cambiar en secreto la vida de quienes la rodean.', 122, '2001-04-25');
+(1, 'Interstellar', 'posters/interstellar.jpg', 'Viaje por un agujero de gusano', 169, '2014-11-07'),
+(1, 'Oppenheimer', 'posters/oppenheimer.jpg', 'Vida del físico J. R. Oppenheimer', 180, '2023-07-21'),
+(2, 'Barbie', 'posters/barbie.jpg', 'Barbie descubre el mundo real', 114, '2023-07-21'),
+(3, 'Ad Astra', 'posters/adastra.jpg', 'Un astronauta busca a su padre en los confines del sistema solar', 123, '2019-09-20'),
+(4, 'Amélie', 'posters/amelie.jpg', 'Una joven de París cambia en secreto la vida de los demás', 122, '2001-04-25');
 
 
 -- id: 1 Ciencia ficción, 2 Aventura, 3 Espacio, 4 Astronautas, 5 Padres e hijos,
@@ -52,7 +44,7 @@ INSERT INTO Labels (nombre) VALUES
 
 
 INSERT INTO PeliculasLabel (peliculaId, labelId) VALUES
--- Interstellar: 8 labels
+-- Interstellar: 8 labels (máximo permitido por RN-05)
 (1, 1), (1, 2), (1, 3), (1, 4), (1, 5), (1, 6), (1, 7), (1, 8),
 -- Oppenheimer: Inglés, Biografía, Historia
 (2, 8), (2, 9), (2, 10),
@@ -83,7 +75,7 @@ INSERT INTO Reviews (espectadorId, peliculaId, puntuacion, comentario, fechaPubl
 INSERT INTO Favoritos (espectadorId, peliculaId) VALUES
 (1, 1),   -- Carlos: Interstellar
 (2, 3),   -- Ana: Barbie
-(3, 1);   -- Marta: Interstellar
+(3, 1);   -- Marta: Interstellar (escenario 2)
 
 
 INSERT INTO WatchLists (espectadorId, peliculaId) VALUES
@@ -94,8 +86,8 @@ INSERT INTO WatchLists (espectadorId, peliculaId) VALUES
 
 INSERT INTO Seguimientos (seguidorId, seguidoId) VALUES
 (1, 2),   -- Carlos sigue a Ana
-(2, 1),   -- Ana sigue a Carlos
-(3, 1);   -- Marta sigue a Carlos
+(2, 1),   -- Ana sigue a Carlos (se siguen mutuamente)
+(3, 1);   -- Marta sigue a Carlos (no recíproco)
 
 
 INSERT INTO EspectadoresReview (espectadorId, reviewId) VALUES
