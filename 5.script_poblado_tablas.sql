@@ -52,7 +52,7 @@ INSERT INTO Labels (nombre) VALUES
 
 
 INSERT INTO PeliculasLabel (peliculaId, labelId) VALUES
--- Interstellar: 8 labels (máximo permitido por RN-05)
+-- Interstellar: 8 labels
 (1, 1), (1, 2), (1, 3), (1, 4), (1, 5), (1, 6), (1, 7), (1, 8),
 -- Oppenheimer: Inglés, Biografía, Historia
 (2, 8), (2, 9), (2, 10),
@@ -83,7 +83,7 @@ INSERT INTO Reviews (espectadorId, peliculaId, puntuacion, comentario, fechaPubl
 INSERT INTO Favoritos (espectadorId, peliculaId) VALUES
 (1, 1),   -- Carlos: Interstellar
 (2, 3),   -- Ana: Barbie
-(3, 1);   -- Marta: Interstellar (escenario 2)
+(3, 1);   -- Marta: Interstellar
 
 
 INSERT INTO WatchLists (espectadorId, peliculaId) VALUES
@@ -94,8 +94,8 @@ INSERT INTO WatchLists (espectadorId, peliculaId) VALUES
 
 INSERT INTO Seguimientos (seguidorId, seguidoId) VALUES
 (1, 2),   -- Carlos sigue a Ana
-(2, 1),   -- Ana sigue a Carlos (se siguen mutuamente)
-(3, 1);   -- Marta sigue a Carlos (no recíproco)
+(2, 1),   -- Ana sigue a Carlos
+(3, 1);   -- Marta sigue a Carlos
 
 
 INSERT INTO EspectadoresReview (espectadorId, reviewId) VALUES
