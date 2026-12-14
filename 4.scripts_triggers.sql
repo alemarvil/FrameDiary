@@ -39,3 +39,71 @@ END //
 
 DELIMITER ;
 -- --------------------------------------------------------------------
+
+DELIMITER //
+
+CREATE OR REPLACE TRIGGER tNoDejarSinVistaPeliConReview
+BEFORE DELETE ON diaries 
+FOR EACH ROW
+BEGIN
+	DECLARE v_tieneReview BOOL;
+	
+	SELECT EXISTS (
+		SELECT *
+		FROM reviews r
+		WHERE (OLD.espectadorId = r.espectadorId) AND (OLD.peliculaId = r.peliculaId)
+	) INTO v_tieneReview;
+	
+	IF v_tieneReview THEN
+		SIGNAL SQLSTATE '45000'
+		SET MESSAGE_TEXT = 'No se puede eliminar una película del diario de un espectador si ha hecho una review de ella.';
+	END IF;
+END //
+
+DELIMITER ;
+
+-- ---------------------------------------------------------------------
+
+DELIMITER //
+
+CREATE OR REPLACE TRIGGER tRangoMaximoLabelsDePelicula
+BEFORE INSERT ON PeliculasLabel
+FOR EACH ROW
+BEGIN
+	DECLARE v_numeroLabelsPelicula INT;
+	
+	SELECT COUNT(pl.labelId) INTO v_numeroLabelsPelicula
+	FROM PeliculasLabel pl
+	WHERE new.peliculaId = pl.peliculaId;
+	
+	IF (v_numeroLabelsPelicula >= 8) THEN
+		SIGNAL SQLSTATE '45000'
+		SET MESSAGE_TEXT = 'Una película no puede tener más de 8 labels.';
+	END IF;
+END //
+
+DELIMITER ;
+
+-- -------------------------------------------------------------------------
+
+DELIMITER //
+
+CREATE OR REPLACE TRIGGER tRangoMinimoLabelsDePelicula
+BEFORE DELETE ON peliculaslabel 
+FOR EACH ROW
+BEGIN
+	DECLARE v_numeroLabelsPelicula INT;
+	
+	SELECT COUNT(pl.labelId) INTO v_numeroLabelsPelicula
+	FROM peliculaslabel pl
+	WHERE pl.peliculaId = old.peliculaId;
+	
+	IF (v_numeroLabelsPelicula <= 1) THEN 
+		SIGNAL SQLSTATE '45000'
+		SET MESSAGE_TEXT = 'Una película no puede tener menos de una label';
+	END IF;
+END //
+
+DELIMITER ;
+
+-- -------------------------------------------------------------------------
