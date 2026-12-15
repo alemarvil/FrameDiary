@@ -552,7 +552,6 @@ El código debe ser claro y abierto para facilitar la sostenibilidad de la aplic
  
 Los datos se guardarán en la nube para ser accesibles con facilidad desde distintos dispositivos.
  
--- fin entregable 1 --
  
 ## 5. Modelo conceptual
  
@@ -655,7 +654,6 @@ Por último, da de alta "Amélie", de Jean-Pierre Jeunet, sin ningún label (ni 
 | RN-5  |         |               |            | X        |          | X     |        |       |           |             |               |             |
 | RN-6  |         |               |            | X        | X        | X     |        |       |           | X           | X             |             |
  
--- fin entregable 2 --
  
 ## 7. Modelo relacional en 3FN
  
@@ -783,28 +781,6 @@ El modelado está en 3FN porque:
 - Está en 2FN porque los atributos no primos dependen completamente de todas las claves candidatas. Por ejemplo, la puntuación de una review depende del par (espectadorId, peliculaId) y no solo del espectador o solo de la película.
 - Está en 3FN porque no existen dependencias transitivas entre los atributos no primos y las claves candidatas. Por ejemplo, Peliculas guarda solo directorId y no los datos del director.
  
-### 8. Matriz de trazabilidad MC/SQL (opcional):
- 
-- Restricciones sobre el MC / Elementos del modelo tecnológico (SQL) (Triggers, checks, etc.)
-- Incluir Reglas de negocio — Constraints/Triggers en las matrices de trazabilidad para el entregable 3
- 
-|       | EntidadX   | AsociaciónX  | RestricciónX  | Entidad2 ...   | 
-|:-------|:-------|:-------|:-------|:-------|
-| TABLA-1 |        |        |        |        |
-| TABLA-2 |        |        |        |        |
-| TABLA-3 |        |        |        |        |
-| TABLA-4 |        |        |        |        |
-| TRIG-1 |        |        |        |        |
-| TRIG-2 | X      | X      |        | X      |
-| TRIG-3 |        | X      |        | X      |
-| TRIG-4 |        |        | X      |        |
-| CONST-1 |        |        |        |        |
-| CONST-2 | X      | X      |        | X      |
-| CONST-3 |        | X      |        | X      |
-| CONST-4 |        |        | X      |        |
- 
-Se consideran todo tipo de constraints declarativas (aquellas definidas durante el CREATE TABLE).
--- fin entregable 3 --
  
 ## Referencias
  
