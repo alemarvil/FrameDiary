@@ -107,32 +107,22 @@ DELIMITER ;
 -- OBJ-006
 DELIMITER //
 
-CREATE OR REPLACE FUNCTION fPeliculaMasVistaPeriodo(
-	p_fechaInicio DATE,
-	p_fechaFin DATE
+CREATE OR REPLACE FUNCTION fPeliculaMasVistaMes(
+	p_fecha DATE
 ) RETURNS VARCHAR(255)
 BEGIN
 	DECLARE v_titulo VARCHAR(255);
 	
-	SET v_titulo = (
-		SELECT MIN(masVistas.titulo)
-		FROM (
-			SELECT p.titulo
-			FROM diaries d
-			JOIN peliculas p ON p.id = d.peliculaId
-			WHERE d.fechaVisionado BETWEEN p_fechaInicio AND p_fechaFin
-			GROUP BY p.id, p.titulo
-			HAVING COUNT(*) >= ALL (
-				SELECT COUNT(*)
-				FROM diaries d2
-				WHERE d2.fechaVisionado BETWEEN p_fechaInicio AND p_fechaFin
-				GROUP BY d2.peliculaId
-			)
-		) masVistas
-	);
+	SELECT p.titulo INTO v_titulo
+	FROM diaries d
+	JOIN peliculas p ON p.id = d.peliculaId
+	WHERE (YEAR(d.fechaVisionado) = YEAR(p_fecha)) AND (MONTH(d.fechaVisionado) = MONTH(p_fecha))
+	GROUP BY p.id, p.titulo
+	ORDER BY COUNT(d.id) DESC, p.titulo
+	LIMIT 1;
 	
 	IF v_titulo IS NULL THEN
-		SET v_titulo = 'No hay visionados en ese periodo.';
+		SET v_titulo = 'No hay visionados en ese mes.';
 	END IF;
 	
 	RETURN v_titulo;
@@ -141,7 +131,6 @@ END //
 DELIMITER ;
 
 -- -----------------------------------------------------------------------
-
 
 -- R.F.13
 DELIMITER //
@@ -210,8 +199,8 @@ CREATE OR REPLACE PROCEDURE pAltaPelicula(
 	IN p_labelId INT
 )
 BEGIN
-	DECLARE v_numDirectores INT;
-	DECLARE v_numLabels INT;
+	DECLARE v_existeDirector BOOL;
+	DECLARE v_existeLabel BOOL;
 	DECLARE v_peliculaId INT;
 	
 	DECLARE EXIT HANDLER FOR SQLEXCEPTION
@@ -222,24 +211,24 @@ BEGIN
 	
 	START TRANSACTION;
 	
-	SET v_numDirectores = (
-		SELECT COUNT(*)
+	SELECT EXISTS(
+		SELECT *
 		FROM directores d
 		WHERE d.id = p_directorId
-	);
+	) INTO v_existeDirector;
 	
-	IF (v_numDirectores = 0) THEN
+	IF NOT v_existeDirector THEN
 		SIGNAL SQLSTATE '45000'
 		SET MESSAGE_TEXT = 'El director indicado no existe.';
 	END IF;
 	
-	SET v_numLabels = (
-		SELECT COUNT(*)
+	SELECT EXISTS(
+		SELECT *
 		FROM labels l
 		WHERE l.id = p_labelId
-	);
+	) INTO v_existeLabel;
 	
-	IF (v_numLabels = 0) THEN
+	IF NOT v_existeLabel THEN
 		SIGNAL SQLSTATE '45000'
 		SET MESSAGE_TEXT = 'La label indicada no existe.';
 	END IF;
@@ -267,15 +256,15 @@ CREATE OR REPLACE PROCEDURE pEliminarPelicula(
 	IN p_peliculaId INT
 )
 BEGIN
-	DECLARE v_numPeliculas INT;
+	DECLARE v_existePelicula BOOL;
 	
-	SET v_numPeliculas = (
-		SELECT COUNT(*)
+	SELECT EXISTS(
+		SELECT *
 		FROM peliculas p
 		WHERE p.id = p_peliculaId
-	);
+	) INTO v_existePelicula;
 	
-	IF (v_numPeliculas = 0) THEN
+	IF NOT v_existePelicula THEN
 		SIGNAL SQLSTATE '45000'
 		SET MESSAGE_TEXT = 'La película indicada no existe.';
 	END IF;
@@ -296,15 +285,15 @@ CREATE OR REPLACE PROCEDURE pEliminarUsuario(
 	IN p_usuarioId INT
 )
 BEGIN
-	DECLARE v_numUsuarios INT;
+	DECLARE v_existeUsuario BOOL;
 	
-	SET v_numUsuarios = (
-		SELECT COUNT(*)
+	SELECT EXISTS(
+		SELECT *
 		FROM usuarios u
 		WHERE u.id = p_usuarioId
-	);
+	) INTO v_existeUsuario;
 	
-	IF (v_numUsuarios = 0) THEN
+	IF NOT v_existeUsuario THEN
 		SIGNAL SQLSTATE '45000'
 		SET MESSAGE_TEXT = 'El usuario indicado no existe.';
 	END IF;
@@ -326,15 +315,15 @@ CREATE OR REPLACE PROCEDURE pDejarDeSeguir(
 	IN p_seguidoId INT
 )
 BEGIN
-	DECLARE v_numSeguimientos INT;
+	DECLARE v_loSigue BOOL;
 	
-	SET v_numSeguimientos = (
-		SELECT COUNT(*)
+	SELECT EXISTS(
+		SELECT *
 		FROM seguimientos s
 		WHERE (s.seguidorId = p_seguidorId) AND (s.seguidoId = p_seguidoId)
-	);
+	) INTO v_loSigue;
 	
-	IF (v_numSeguimientos = 0) THEN
+	IF NOT v_loSigue THEN
 		SIGNAL SQLSTATE '45000'
 		SET MESSAGE_TEXT = 'No se puede dejar de seguir a un espectador al que no se sigue.';
 	END IF;
@@ -357,27 +346,27 @@ CREATE OR REPLACE PROCEDURE pSeguirEspectador(
 	IN p_seguidoId INT
 )
 BEGIN
-	DECLARE v_numEspectadores INT;
-	DECLARE v_numSeguimientos INT;
+	DECLARE v_existeSeguido BOOL;
+	DECLARE v_yaLoSigue BOOL;
 	
-	SET v_numEspectadores = (
-		SELECT COUNT(*)
+	SELECT EXISTS(
+		SELECT *
 		FROM espectadores e
 		WHERE e.id = p_seguidoId
-	);
+	) INTO v_existeSeguido;
 	
-	IF (v_numEspectadores = 0) THEN
+	IF NOT v_existeSeguido THEN
 		SIGNAL SQLSTATE '45000'
 		SET MESSAGE_TEXT = 'El espectador al que se quiere seguir no existe.';
 	END IF;
 	
-	SET v_numSeguimientos = (
-		SELECT COUNT(*)
+	SELECT EXISTS(
+		SELECT *
 		FROM seguimientos s
 		WHERE (s.seguidorId = p_seguidorId) AND (s.seguidoId = p_seguidoId)
-	);
+	) INTO v_yaLoSigue;
 	
-	IF (v_numSeguimientos > 0) THEN
+	IF v_yaLoSigue THEN
 		SIGNAL SQLSTATE '45000'
 		SET MESSAGE_TEXT = 'Ya se sigue a este espectador.';
 	END IF;
@@ -401,21 +390,21 @@ CREATE OR REPLACE PROCEDURE pPublicarReview(
 	IN p_comentario TEXT
 )
 BEGIN
-	DECLARE v_numPeliculas INT;
+	DECLARE v_existePelicula BOOL;
 	
-	SET v_numPeliculas = (
-		SELECT COUNT(*)
+	SELECT EXISTS(
+		SELECT *
 		FROM peliculas p
 		WHERE p.id = p_peliculaId
-	);
+	) INTO v_existePelicula;
 	
-	IF (v_numPeliculas = 0) THEN
+	IF NOT v_existePelicula THEN
 		SIGNAL SQLSTATE '45000'
 		SET MESSAGE_TEXT = 'La película indicada no existe.';
 	END IF;
 	
 	INSERT INTO reviews (espectadorId, peliculaId, puntuacion, comentario, fechaPublicacion)
-	VALUES (p_espectadorId, p_peliculaId, p_puntuacion, p_comentario, SYSDATE());
+	VALUES (p_espectadorId, p_peliculaId, p_puntuacion, p_comentario, CURDATE());
 END //
 
 DELIMITER ;
